@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0f1e;
+  --color-cobalt: #2a4cf4;
+  --color-cobalt-deep: #1b33c9;
+  --color-cobalt-soft: #eef1ff;
+  --color-tangerine: #ff7a45;
+  --color-porcelain: #f5f6fa;
+  --color-line: #e4e7f0;
+  --color-muted: #5b6478;
+  --color-success: #0e9f6e;
+  --color-danger: #e5484d;
+  --color-warn: #f59e0b;
+
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.2em;
+
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.04em;
+
+  --text-question: 1.5rem;
+  --text-question--line-height: 1.35;
+  --text-question--letter-spacing: -0.025em;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply min-h-screen bg-porcelain font-sans text-ink antialiased;
+  background-image:
+    radial-gradient(880px 520px at 6% -8%, rgba(42, 76, 244, 0.16), transparent 65%),
+    radial-gradient(720px 480px at 100% 0%, rgba(255, 122, 69, 0.1), transparent 65%),
+    radial-gradient(760px 520px at 60% 110%, rgba(42, 76, 244, 0.08), transparent 65%);
+  background-attachment: fixed;
+}
+
+
+@layer components {
+  .panel {
+    @apply rounded-3xl border border-line bg-white shadow-md;
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cobalt px-5 text-sm font-bold text-white shadow-lg shadow-cobalt/20 transition duration-200 hover:-translate-y-0.5 hover:bg-cobalt-deep hover:shadow-xl hover:shadow-cobalt/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 text-sm font-bold text-ink transition duration-200 hover:border-cobalt/40 hover:bg-[#FAFBFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2;
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop-in {
+    animation: none;
+  }
+}
