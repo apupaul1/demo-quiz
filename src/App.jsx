@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import questions from "./data/questions";
 import ResultView from "./components/ResultView";
 import ShortcutKey from "./components/ShortcutKey";
+import QuestionMap from "./components/QuestionMap";
 
 const LETTERS = ["A", "B", "C", "D"];
 // Number keys 1-4 and letter keys a-d both select the corresponding option.
@@ -17,6 +18,8 @@ export default function App() {
   const total = questions.length;
   const question = questions[current];
   const selected = answers[current];
+  const canAdvance = selected !== null;
+
   const answeredCount = answers.filter((answer) => answer !== null).length;
   const score = answers.reduce(
     (count, answer, index) =>
@@ -75,7 +78,7 @@ export default function App() {
       }
       if (event.key === "ArrowRight") {
         event.preventDefault();
-        goNext();
+        if (canAdvance) goNext();
         return;
       }
       if (event.key === "ArrowLeft") {
@@ -220,7 +223,9 @@ export default function App() {
                               : -1
                           }
                           onClick={() => selectOption(index)}
-                          onKeyDown={(event) => handleOptionKeyDown(event, index)}
+                          onKeyDown={(event) =>
+                            handleOptionKeyDown(event, index)
+                          }
                           className={[
                             "relative flex w-full items-center gap-2 rounded-2xl border p-3.5 text-left hover:-translate-y-0.5 flex-row md:items-center md:gap-3 md:p-4",
                             isSelected
@@ -270,7 +275,8 @@ export default function App() {
                     onClick={() =>
                       current === total - 1 ? setShowResult(true) : goNext()
                     }
-                    className="btn-primary"
+                    disabled={!canAdvance}
+                    className="btn-primary disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {current === total - 1 ? "See results" : "Next"}
                     <span aria-hidden="true">→</span>
@@ -281,7 +287,8 @@ export default function App() {
                   Shortcuts: <ShortcutKey>1</ShortcutKey>–
                   <ShortcutKey>4</ShortcutKey> or <ShortcutKey>A</ShortcutKey>–
                   <ShortcutKey>D</ShortcutKey> to choose ·{" "}
-                  <ShortcutKey>←</ShortcutKey> <ShortcutKey>→</ShortcutKey> to move
+                  <ShortcutKey>←</ShortcutKey> <ShortcutKey>→</ShortcutKey> to
+                  move
                 </p>
               </section>
             </div>
@@ -289,72 +296,5 @@ export default function App() {
         )}
       </main>
     </div>
-  );
-}
-
-function QuestionMap({ answers, current, total, answeredCount, onJump }) {
-  const completion = Math.round((answeredCount / total) * 100);
-
-  return (
-    <aside className="lg:sticky lg:top-24 lg:self-start">
-      <div className="panel p-4 md:p-5">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-eyebrow font-bold text-cobalt">Question map</p>
-          <span className="text-xs font-bold tabular-nums text-muted">
-            {answeredCount}/{total}
-          </span>
-        </div>
-
-        <div className="mt-4 grid grid-cols-5 gap-2" aria-label="Jump to question">
-          {questions.map((item, index) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onJump(index)}
-              aria-label={`Go to question ${index + 1}${answers[index] !== null ? ", answered" : ", not answered"}`}
-              aria-current={index === current ? "step" : undefined}
-              className={[
-                "focus-ring h-9 rounded-lg text-xs font-bold tabular-nums transition",
-                index === current
-                  ? "bg-cobalt text-white shadow-md shadow-cobalt/25"
-                  : answers[index] !== null
-                    ? "bg-cobalt-soft text-cobalt hover:bg-[#DFE5FF]"
-                    : "bg-[#F3F5FA] text-muted hover:bg-[#E9EDF7]",
-              ].join(" ")}
-            >
-              {index + 1}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-5 hidden space-y-2 text-xs font-semibold text-muted lg:block">
-          <p className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-cobalt" aria-hidden="true" />
-            Current question
-          </p>
-          <p className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-cobalt-soft ring-1 ring-cobalt/30" aria-hidden="true" />
-            Answered
-          </p>
-          <p className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#E9EDF7]" aria-hidden="true" />
-            Not answered
-          </p>
-        </div>
-
-        <div className="mt-5 border-t border-line pt-4">
-          <div className="flex items-center justify-between text-xs font-bold text-muted">
-            <span>Completion</span>
-            <span className="tabular-nums text-ink">{completion}%</span>
-          </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#EEF0F7]">
-            <div
-              className="h-full rounded-full bg-cobalt transition-[width] duration-500"
-              style={{ width: `${completion}%` }}
-            />
-          </div>
-        </div>
-      </div>
-    </aside>
   );
 }
